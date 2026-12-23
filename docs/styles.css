@@ -46,12 +46,13 @@ h1, h2, h3 { font-family: var(--serif); color: var(--dark); font-weight: 400; li
 h1:focus, h2:focus { outline: none }
 svg { flex: none; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 button, input { font: inherit; color: inherit; accent-color: var(--wine) }
-button, .options label {
+button, .chat-actions a, .options label {
   cursor: pointer;
   touch-action: manipulation;
   transition: background-color .18s, color .18s, box-shadow .18s;
 }
-button {
+button, .chat-actions a {
+  text-decoration: none;
   background: var(--wine);
   color: #fffaf1;
   border: 1px solid transparent;
@@ -260,7 +261,14 @@ dd { position: relative; color: var(--ink); margin-top: .68cqw; font: 2.08cqw/1.
 
 h2 { font-size: clamp(32px, 4vw, 46px); margin: 0 auto 30px; text-wrap: balance; letter-spacing: -.025em }
 #invite, #talk { padding: 36px 0 60px; max-width: 660px; margin: auto }
-#invite h2, #talk h2 { margin-bottom: 42px; line-height: 1.18 }
+#invite h2 { margin-bottom: 42px; line-height: 1.18 }
+#talk h2 { margin-bottom: 18px }
+#talk h2 svg { width: .9em; height: .85em; margin-left: .24em; stroke-width: 3; transform: rotate(9deg) }
+#chatNote { max-width: 440px; margin: 0 auto 32px; text-wrap: balance; font-size: clamp(23px, 5vw, 29px) }
+.chat-actions { display: flex; justify-content: center; gap: clamp(10px, 3vw, 16px) }
+.chat-actions > * { flex: 0 1 176px; padding-inline: 8px; gap: 8px }
+.chat-actions a { box-shadow: 0 4px 9px #7221391a }
+.chat-actions svg { width: 19px; height: 19px }
 .doodle { width: 68px; height: 60px; color: var(--wine); stroke-width: 3; transform: rotate(9deg); margin-bottom: 18px }
 .options {
   display: grid;
@@ -323,8 +331,8 @@ figcaption.script { margin: 15px 0 5px; font-size: clamp(22px, 2vw, 27px) }
 #answer { line-height: 1.6; margin: 0 auto 18px; overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; -webkit-user-select: text }
 
 @media (hover: hover) {
-  button:enabled:hover { background-color: var(--dark) }
-  .outline:hover, #player:hover, button.link:enabled:hover, .options label:hover,
+  button:enabled:hover, .chat-actions a:hover { background-color: var(--dark) }
+  button.outline:hover, #player:hover, button.link:enabled:hover, .options label:hover,
   #days button:enabled[aria-pressed=false]:hover { background-color: #f7e1d4 }
   #read:hover svg { transform: scale(1.16) rotate(-8deg) }
 }

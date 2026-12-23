@@ -1,5 +1,6 @@
 // Все настройки приглашения. Даты записываются без времени в формате YYYY-MM-DD.
 const invitation = {
+  telegramUsername: 'Grorog',
   audio: './assets/audio/freak-out-instrumental.mp3',
   calendar: {
     month: '2027-01',
@@ -43,7 +44,9 @@ const invitation = {
     question: 'Зайка, пойдёшь со мной на первое свидание?',
     yes: 'Да, хочу',
     discuss: 'Давай обсудим',
-    chat: 'Конечно. Напиши мне, как тебе было бы комфортно',
+    chat: 'Конечно, Зайка',
+    chatNote: 'Напиши мне в Telegram. Мне важно, чтобы тебе было комфортно.',
+    write: 'Написать',
     back: 'Назад',
     where: 'Где встретимся?',
     custom: 'Название города',

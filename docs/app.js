@@ -11,6 +11,11 @@ for (const el of document.querySelectorAll('[data-text]')) {
   el.textContent = text[el.dataset.text];
 }
 
+if (invitation.telegramUsername) {
+  $('#write').href = 'https://t.me/' + invitation.telegramUsername;
+  $('#write').hidden = false;
+}
+
 // Keep the same media element throughout, including on the last page.
 audio.src = invitation.audio;
 function playerState(playing) {

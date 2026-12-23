@@ -104,8 +104,15 @@
       </div>
     </section>
     <section id="talk" hidden>
-      <h2 tabindex="-1" data-text="chat"></h2>
-      <button id="back" data-text="back"></button>
+      <h2 tabindex="-1" aria-describedby="chatNote"><span data-text="chat"></span><svg aria-hidden="true"><use href="#sketch"/></svg></h2>
+      <p id="chatNote" class="script" data-text="chatNote"></p>
+      <div class="chat-actions">
+        <button id="back" class="outline" data-text="back"></button>
+        <a id="write" rel="noreferrer" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10 22 2l-6 20-5-8-9-4Zm9 4L22 2"/></svg>
+          <span data-text="write"></span>
+        </a>
+      </div>
     </section>
     <section id="cities" hidden>
       <h2 tabindex="-1" data-text="where" id="cityTitle"></h2>
