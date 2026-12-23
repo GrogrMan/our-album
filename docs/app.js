@@ -1,10 +1,10 @@
 'use strict';
 
-const { text, cities, calendar } = invitation;
+const { text, cities, calendar, story } = invitation;
 const $ = selector => document.querySelector(selector);
 const main = $('main');
 const audio = $('audio');
-const state = { city: null, date: null };
+const state = { city: null, date: null, greeting: null };
 let copyAttempt = 0;
 
 for (const el of document.querySelectorAll('[data-text]')) {
@@ -47,6 +47,46 @@ $('#close').onclick = () => note(false);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !$('#secret').hidden) note(false);
 });
+
+// The postcards are optional. Only the chosen greeting carries into the plan.
+const scenes = [...document.querySelectorAll('.scene img')];
+$('#storyTitle').textContent = story.title;
+$('#previous').setAttribute('aria-label', story.previous);
+$('#message span').textContent = story.next;
+$('#hug').textContent = story.greetings.hug.label;
+$('#waveHello').textContent = story.greetings.wave.label;
+$('#draw span').textContent = story.draw;
+$('#replay').textContent = story.replay;
+
+function postcard(index, drawn = false) {
+  const greeting = state.greeting;
+  const captions = [story.journey, story.message, drawn ? story.drawn : greeting?.ending];
+  $('#chapter').textContent = [story.train, story.station, story.cafe][index];
+  $('#counter').textContent = `0${index + 1} / 03`;
+  $('#narration').textContent = captions[index];
+  scenes.forEach((image, i) => { image.hidden = i !== index; });
+  $('#monogram').toggleAttribute('hidden', !drawn);
+  $('#previous').hidden = index === 0;
+  $('#message').hidden = index !== 0;
+  $('#hug').hidden = $('#waveHello').hidden = index !== 1;
+  $('#draw').hidden = index !== 2 || drawn;
+  $('#replay').hidden = !drawn;
+  if (!$('#invite').hidden) {
+    const target = drawn ? '#replay' : ['#message', '#hug', '#draw'][index];
+    $(target).focus({ preventScroll: true });
+  }
+}
+$('#message').onclick = () => postcard(1);
+$('#hug').onclick = () => { state.greeting = story.greetings.hug; postcard(2); };
+$('#waveHello').onclick = () => { state.greeting = story.greetings.wave; postcard(2); };
+$('#draw').onclick = () => postcard(2, true);
+$('#previous').onclick = () => {
+  const fromCafe = !!state.greeting;
+  state.greeting = null;
+  postcard(fromCafe ? 1 : 0);
+};
+$('#replay').onclick = () => { state.greeting = null; postcard(0); };
+postcard(0);
 
 function cityName() {
   return state.city?.custom ? $('#custom').value.trim() : state.city?.name;
@@ -156,7 +196,7 @@ function show(screen, expired = false) {
   if (screen === 'dates') refreshCalendar(expired);
   else updateTicket();
   if (final) {
-    $('#plan').textContent = state.city.plan;
+    $('#plan').textContent = [state.greeting?.plan, state.city.plan].filter(Boolean).join(' ');
     $('#answer').textContent = text.reply(state.date && formatDate(state.date), cityName());
   }
   const heading = full ? $('h1') : $('#' + screen + ' h2');

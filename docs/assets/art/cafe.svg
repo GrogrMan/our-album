@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 320">
+ <defs>
+  <linearGradient id="glass" x2="0" y2="1">
+   <stop stop-color="#293451"/><stop offset=".68" stop-color="#5a8592"/><stop offset="1" stop-color="#c5928c"/>
+  </linearGradient>
+  <linearGradient id="table" x2="0" y2="1">
+   <stop stop-color="#b55b40"/><stop offset="1" stop-color="#763941"/>
+  </linearGradient>
+  <radialGradient id="halo">
+   <stop stop-color="#ffec93" stop-opacity=".85"/><stop offset="1" stop-color="#ffb965" stop-opacity="0"/>
+  </radialGradient>
+  <g id="bulb">
+   <circle r="38" fill="url(#halo)"/><circle r="6" fill="#ffefb6"/>
+  </g>
+  <pattern id="street" width="93" height="130" patternUnits="userSpaceOnUse">
+   <path fill="#292e44" d="M1 43 41 7l45 36v87H1Z"/><path fill="#d0d5c7" d="M-5 41 42 3l49 38H78L42 11 8 41Z"/>
+   <path fill="#ffc375" d="M12 52h11v18H12zm24-28h11v15H36zm25 28h11v18H61zM36 81h11v17H36z"/>
+  </pattern>
+  <pattern id="snow" width="73" height="41" patternUnits="userSpaceOnUse">
+   <path d="M3 9h2m12 25h1m28-23h1m11 7h3" stroke="#fff9dc" stroke-width="2.5" stroke-linecap="round"/>
+  </pattern>
+  <g id="cup">
+   <ellipse cx="-5" cy="72" rx="98" ry="15" fill="#552c32" opacity=".8"/>
+   <ellipse cy="65" rx="84" ry="16" fill="#e1ae76"/>
+   <ellipse cy="62" rx="83" ry="14" fill="#fee2ab"/>
+   <path d="M-46 14c-68-27-43 50 0 34" fill="none" stroke="currentColor" stroke-width="14"/>
+   <path d="M-60 0Q-59 70-12 70h24Q59 70 60 0Z" fill="currentColor"/>
+   <path d="M-59 6q28 52 98 50-89 43-98-50" fill="#522034" opacity=".35"/>
+   <ellipse rx="60" ry="13" fill="#fff1cd"/>
+   <ellipse cy="3" rx="53" ry="9" fill="#783524"/>
+   <g fill="#f2cfa0" stroke="#b65c39">
+    <rect x="-32" y="-6" width="18" height="12" rx="4" transform="rotate(-10)"/>
+    <rect x="-12" y="-8" width="15" height="11" rx="4" transform="rotate(17)"/>
+    <rect x="14" y="-6" width="18" height="13" rx="4" transform="rotate(-12)"/>
+   </g>
+   <path d="M-11-18c13-34-40-26-11-72-9 37 44 41 11 72M8-18c21-26-26-30 5-64-14 37 35 41-5 64" fill="#fff5dc" opacity=".74"/>
+   <path d="M4 54c-46-27-9-39 0-23 13-21 45-3 0 23" fill="#fff1ce"/>
+  </g>
+ </defs>
+ <path fill="url(#glass)" d="M0 0h480v320H0z"/>
+ <path fill="url(#street)" d="M0 132h480v117H0z"/>
+ <path fill="url(#snow)" opacity=".8" d="M0 0h480v222H0z"/>
+ <path d="M0 0h66v219H0zm422 0h58v219h-58z" fill="#3b2432"/>
+ <path d="M60 0v214M428 0v214" stroke="#ad6043" stroke-width="7"/>
+ <path d="M0 202h480v118H0z" fill="url(#table)"/>
+ <path d="M0 207h480M0 240l480-12M0 292l480-26" stroke="#f0a569" stroke-width="4" opacity=".5"/>
+ <path d="M0 17q136 66 302-14 83 63 178 59" stroke="#2f2027" fill="none" stroke-width="4"/>
+ <use xlink:href="#bulb" x="31" y="34"/><use xlink:href="#bulb" x="95" y="48"/>
+ <use xlink:href="#bulb" x="163" y="52"/><use xlink:href="#bulb" x="229" y="40"/>
+ <use xlink:href="#bulb" x="294" y="18"/><use xlink:href="#bulb" x="353" y="45"/>
+ <use xlink:href="#bulb" x="419" y="62"/><use xlink:href="#bulb" x="472" y="68"/>
+ <use xlink:href="#cup" transform="translate(324 195) scale(-.91 .91)" color="#457785"/>
+ <use xlink:href="#cup" transform="translate(154 208)" color="#c3413d"/>
+</svg>
