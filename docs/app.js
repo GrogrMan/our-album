@@ -5,6 +5,7 @@ const $ = selector => document.querySelector(selector);
 const main = $('main');
 const audio = $('audio');
 const state = { city: null, date: null };
+let editing = null;
 let copyAttempt = 0;
 
 for (const el of document.querySelectorAll('[data-text]')) {
@@ -15,6 +16,26 @@ if (invitation.telegramUsername) {
   $('#write').href = 'https://t.me/' + invitation.telegramUsername;
   $('#write').hidden = false;
 }
+
+// Measure before the click handler hides the current screen.
+const tapHeart = $('#tapHeart');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+document.addEventListener('click', event => {
+  const control = event.target.closest('button:enabled, #write, .options input');
+  if (!control || reducedMotion.matches || !tapHeart.animate) return;
+  const box = control.getBoundingClientRect();
+  const x = event.detail ? event.clientX : box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const direction = y < 85 ? 1 : -1;
+  tapHeart.style.left = Math.max(0, Math.min(x - 26, innerWidth - 52)) + 'px';
+  tapHeart.style.top = (y - 22) + 'px';
+  tapHeart.getAnimations().forEach(animation => animation.cancel());
+  tapHeart.animate([
+    { opacity: 0, transform: 'scale(.35) rotate(-12deg)' },
+    { opacity: 1, transform: `translateY(${direction * 36}px) scale(1.1) rotate(8deg)`, offset: .45 },
+    { opacity: 0, transform: `translateY(${direction * 66}px) scale(.8) rotate(-6deg)` }
+  ], { duration: 400, easing: 'ease-out' });
+}, true);
 
 // Keep the same media element throughout, including on the last page.
 audio.src = invitation.audio;
@@ -155,12 +176,14 @@ function show(screen, expired = false) {
   const final = screen === 'final';
   const full = screen === 'cover' || final;
   main.dataset.screen = screen;
+  if (screen !== 'cover') $('#' + screen + ' .step-actions').prepend($('#back'));
   $('.mount').classList.toggle('compact', !full);
   for (const section of main.querySelectorAll('section')) section.hidden = section.id !== screen;
   $('#memories').hidden = $('figure').hidden = !final;
   if (screen === 'dates') refreshCalendar(expired);
   else updateTicket();
   if (final) {
+    editing = null;
     $('#plan').textContent = state.city.plan;
     $('#answer').textContent = text.reply(state.date && formatDate(state.date), cityName());
   }
@@ -169,8 +192,30 @@ function show(screen, expired = false) {
   window.scrollTo(0, 0);
 }
 
+function editTicket(screen) {
+  editing = { screen, city: state.city, date: state.date, custom: $('#custom').value };
+  show(screen);
+}
+
+function goBack() {
+  const screen = main.dataset.screen;
+  // Returning from an unfinished edit restores the last complete ticket.
+  if (editing?.screen === screen) {
+    state.city = editing.city;
+    state.date = editing.date;
+    $('#custom').value = editing.custom;
+    $('#customField').hidden = !state.city.custom;
+    $('.options input[value="' + cities.indexOf(state.city) + '"]').checked = true;
+    editing = null;
+    if (!expiredTicket()) show('final');
+    return;
+  }
+  const previous = { invite: 'cover', talk: 'invite', cities: 'invite', dates: 'cities', final: 'dates' };
+  show(previous[screen]);
+}
+
 function openTicket() {
-  if (document.startViewTransition && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  if (document.startViewTransition && !reducedMotion.matches) {
     document.startViewTransition(() => show('invite'));
   } else {
     show('invite');
@@ -180,7 +225,7 @@ $('#sound').onclick = () => { play(); openTicket(); };
 $('#silent').onclick = () => { audio.pause(); openTicket(); };
 $('#yes').onclick = () => show('cities');
 $('#discuss').onclick = () => show('talk');
-$('#back').onclick = () => show('invite');
+$('#back').onclick = goBack;
 $('#choose').onclick = () => {
   if (cityName()) show('dates');
 };
@@ -191,8 +236,8 @@ $('#finish').onclick = () => {
   }
   show('final');
 };
-$('#changeCity').onclick = () => show('cities');
-$('#changeDate').onclick = () => show('dates');
+$('#changeCity').onclick = () => editTicket('cities');
+$('#changeDate').onclick = () => editTicket('dates');
 
 function expiredTicket() {
   if (state.date && !available(state.date, today())) {

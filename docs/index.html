@@ -10,9 +10,9 @@
   <meta property="og:description" content="Страница из бумажного альбома.">
   <title>Наш альбом</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./styles.css?v=5b2c9fa8">
-  <script defer src="./content.js?v=f84a98af"></script>
-  <script defer src="./app.js?v=9eb40121"></script>
+  <link rel="stylesheet" href="./styles.css?v=0478342e">
+  <script defer src="./content.js?v=3f4cff21"></script>
+  <script defer src="./app.js?v=9186baa8"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -29,6 +29,10 @@
       <path d="M45 3v10m0 64v10M3 45h10m64 0h10M15 15l7 7m46 46 7 7m0-60-7 7M22 68l-7 7M30 9l2 5m26 62 2 5M9 60l5-2m62-26 5-2M9 30l5 2m62 26 5 2M30 81l2-5M58 14l2-5"/>
       <use href="#heart" x="19" y="20" width="52" height="52" fill="currentColor" stroke="none"/>
     </symbol>
+  </svg>
+  <svg id="tapHeart" viewBox="0 0 64 54" aria-hidden="true">
+    <use href="#sketch" x="14" y="12" width="36" height="31"/>
+    <path d="M5 18l5 2M14 4l4 6m28-1 4-6m4 18 6-2M6 38l7-3m40 0 6 3"/>
   </svg>
   <audio loop preload="none"></audio>
   <header>
@@ -89,7 +93,7 @@
     </div>
 
     <section id="cover">
-      <p class="script" data-text="greeting"></p>
+      <p class="script"><span data-text="greeting"></span> <strong data-text="greetingEnd"></strong></p>
       <div class="actions">
         <button id="sound"><svg aria-hidden="true"><use href="#music"/></svg><span data-text="sound"></span></button>
         <button class="outline" id="silent"><svg aria-hidden="true"><use href="#mute"/></svg><span data-text="silent"></span></button>
@@ -98,7 +102,8 @@
     <section id="invite" hidden>
       <svg class="doodle" aria-hidden="true"><use href="#sketch"/></svg>
       <h2 tabindex="-1" data-text="question"></h2>
-      <div class="actions">
+      <div class="step-actions">
+        <button id="back" class="outline"><svg aria-hidden="true"><use href="#arrow"/></svg><span data-text="back"></span></button>
         <button id="yes"><svg aria-hidden="true"><use href="#heart"/></svg><span data-text="yes"></span></button>
         <button class="outline" id="discuss" data-text="discuss"></button>
       </div>
@@ -106,8 +111,7 @@
     <section id="talk" hidden>
       <h2 tabindex="-1" aria-describedby="chatNote"><span data-text="chat"></span><svg aria-hidden="true"><use href="#sketch"/></svg></h2>
       <p id="chatNote" class="script" data-text="chatNote"></p>
-      <div class="chat-actions">
-        <button id="back" class="outline" data-text="back"></button>
+      <div class="step-actions">
         <a id="write" rel="noreferrer" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10 22 2l-6 20-5-8-9-4Zm9 4L22 2"/></svg>
           <span data-text="write"></span>
@@ -120,7 +124,9 @@
       <label id="customField" hidden><span data-text="custom"></span>
         <input id="custom" maxlength="80" autocomplete="off" type="text" required>
       </label>
-      <button id="choose" disabled><span data-text="choose"></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <div class="step-actions">
+        <button id="choose" disabled><span data-text="choose"></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
     </section>
     <section id="dates" hidden>
       <h2 tabindex="-1" data-text="when"></h2>
@@ -130,12 +136,16 @@
       </div>
       <p role="status" id="warning"></p>
       <p class="hint" data-text="hint"></p>
-      <button id="finish" disabled data-text="finish"></button>
+      <div class="step-actions">
+        <button id="finish" disabled data-text="finish"></button>
+      </div>
     </section>
     <section id="final" hidden>
       <h2 data-text="answer"></h2>
       <p id="answer" tabindex="0"></p>
-      <button id="copyAnswer"><svg aria-hidden="true"><use href="#copy"/></svg><span data-text="copy"></span></button>
+      <div class="step-actions">
+        <button id="copyAnswer"><svg aria-hidden="true"><use href="#copy"/></svg><span data-text="copy"></span></button>
+      </div>
       <p role="status" id="status"></p>
     </section>
   </main>

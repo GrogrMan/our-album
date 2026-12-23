@@ -46,12 +46,25 @@ h1, h2, h3 { font-family: var(--serif); color: var(--dark); font-weight: 400; li
 h1:focus, h2:focus { outline: none }
 svg { flex: none; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 button, input { font: inherit; color: inherit; accent-color: var(--wine) }
-button, .chat-actions a, .options label {
+button, .step-actions a, .options label {
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color .18s, color .18s, box-shadow .18s;
+  transition: background-color .18s, color .18s, box-shadow .18s, scale .15s ease-out;
 }
-button, .chat-actions a {
+:is(button:enabled, .step-actions a, .options label):active { filter: brightness(.9) }
+#tapHeart {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  width: 52px;
+  height: 44px;
+  color: #a52845;
+  stroke-width: 3;
+  filter: drop-shadow(0 1px 2px #fff8ea);
+}
+#tapHeart use { fill: #ffcfbf }
+button, .step-actions a {
   text-decoration: none;
   background: var(--wine);
   color: #fffaf1;
@@ -233,9 +246,11 @@ dd { position: relative; color: var(--ink); margin-top: .68cqw; font: 2.08cqw/1.
 #cover .script {
   font-size: clamp(30px, 2.75vw, 39px);
   white-space: pre-line;
+  text-wrap: balance;
   margin: clamp(68px, 6vw, 95px) auto 32px;
   transform: rotate(-1.6deg);
 }
+#cover strong { color: var(--wine); font-weight: 700; white-space: nowrap }
 .actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap }
 .actions button { min-width: 222px; min-height: 56px }
 .actions button:first-child { box-shadow: 0 4px 9px #7221391a }
@@ -265,10 +280,11 @@ h2 { font-size: clamp(32px, 4vw, 46px); margin: 0 auto 30px; text-wrap: balance;
 #talk h2 { margin-bottom: 18px }
 #talk h2 svg { width: .9em; height: .85em; margin-left: .24em; stroke-width: 3; transform: rotate(9deg) }
 #chatNote { max-width: 440px; margin: 0 auto 32px; text-wrap: balance; font-size: clamp(23px, 5vw, 29px) }
-.chat-actions { display: flex; justify-content: center; gap: clamp(10px, 3vw, 16px) }
-.chat-actions > * { flex: 0 1 176px; padding-inline: 8px; gap: 8px }
-.chat-actions a { box-shadow: 0 4px 9px #7221391a }
-.chat-actions svg { width: 19px; height: 19px }
+.step-actions { display: flex; justify-content: center; gap: 14px }
+.step-actions > * { min-height: 52px; gap: 8px }
+.step-actions svg { width: 19px; height: 19px }
+.step-actions > :not(.outline) { box-shadow: 0 4px 9px #7221391a }
+#back svg { transform: rotate(180deg) }
 .doodle { width: 68px; height: 60px; color: var(--wine); stroke-width: 3; transform: rotate(9deg); margin-bottom: 18px }
 .options {
   display: grid;
@@ -331,7 +347,7 @@ figcaption.script { margin: 15px 0 5px; font-size: clamp(22px, 2vw, 27px) }
 #answer { line-height: 1.6; margin: 0 auto 18px; overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; -webkit-user-select: text }
 
 @media (hover: hover) {
-  button:enabled:hover, .chat-actions a:hover { background-color: var(--dark) }
+  button:enabled:hover, .step-actions a:hover { background-color: var(--dark) }
   button.outline:hover, #player:hover, button.link:enabled:hover, .options label:hover,
   #days button:enabled[aria-pressed=false]:hover { background-color: #f7e1d4 }
   #read:hover svg { transform: scale(1.16) rotate(-8deg) }
@@ -347,6 +363,9 @@ figcaption.script { margin: 15px 0 5px; font-size: clamp(22px, 2vw, 27px) }
 }
 @media (max-width: 740px) {
   header { padding: 16px 4vw 0 }
+  .step-actions { gap: clamp(6px, 2vw, 12px) }
+  .step-actions > * { padding: 10px clamp(10px, 4vw, 22px); font-size: clamp(14px, 4vw, 16px); min-height: 48px; gap: 5px }
+  #invite .step-actions > * { padding-inline: clamp(7px, 2.6vw, 22px) }
   .brand { font-size: 25px; gap: 6px }
   .brand svg { width: 29px }
   #player { padding: 8px 12px; font-size: 13px; gap: 7px }
@@ -382,7 +401,7 @@ figcaption.script { margin: 15px 0 5px; font-size: clamp(22px, 2vw, 27px) }
   .stub span { font-size: 3.4cqw }
   .mount:not(.compact)::before, .mount:not(.compact)::after { width: 11cqw; height: 11cqw }
   #secret { top: 93cqw }
-  #cover .script { margin: 46px auto 22px; font-size: min(6.6vw, 30px) }
+  #cover .script { margin: 42px auto 22px; max-width: 460px; font-size: min(6.4vw, 29px); white-space: normal }
   .actions { flex-direction: column; max-width: 360px; width: 92%; margin: auto; gap: 12px }
   .actions button { min-height: 52px; padding: 12px 16px }
   .compact .body { flex-direction: column; margin: 9px }
@@ -408,7 +427,12 @@ figcaption.script { margin: 15px 0 5px; font-size: clamp(22px, 2vw, 27px) }
   .edits { gap: 6px }
   .edits button { font-size: 14px }
 }
+@media (max-width: 440px) {
+  #invite .step-actions > * { font-size: clamp(13px, 3.65vw, 15px) }
+  #invite #back svg { display: none }
+}
 @media (max-width: 360px) {
+  #back svg, #yes svg { display: none }
   header { padding-inline: 10px }
   #player { font-size: 12px; padding: 6px 9px }
   .brand { font-size: 22px }
@@ -417,6 +441,11 @@ figcaption.script { margin: 15px 0 5px; font-size: clamp(22px, 2vw, 27px) }
   .edits button { font-size: 13px; padding: 3px }
 }
 @media (prefers-reduced-motion: no-preference) {
+  :is(button:enabled, .step-actions a, .options label):active { scale: .96; transition-duration: .06s }
+  #tapHeart { view-transition-name: tap-heart }
+  ::view-transition-group(tap-heart) { z-index: 10; animation: none }
+  ::view-transition-old(tap-heart) { display: none }
+  ::view-transition-new(tap-heart) { animation: none }
   section, #secret { animation: appear .3s ease-out }
   .ticket { view-transition-name: ticket }
   ::view-transition-group(ticket) { animation-duration: .4s }
