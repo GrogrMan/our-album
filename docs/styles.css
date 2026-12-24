@@ -1,10 +1,17 @@
+@font-face {
+  font-family: "Magnolia Script";
+  src: url("./assets/fonts/magnolia-script.otf") format("opentype");
+  font-display: swap;
+}
+
 :root {
   --wine: #812d42;
   --dark: #642237;
   --ink: #38271f;
   --paper: #fff8ea;
   --rule: #a76a5d;
-  --font: system-ui, sans-serif;
+  --font: "Magnolia Script", cursive;
+  font-synthesis: none;
   color: var(--ink);
   font: 16px/1.45 var(--font);
   background: var(--paper);
@@ -35,7 +42,7 @@ body::before, .paper::after, .blank::before {
   mix-blend-mode: multiply;
 }
 p, h1, h2, h3, figure, dl, dd { margin: 0 }
-h1, h2, h3 { color: var(--dark); font-weight: 600; line-height: 1.1 }
+h1, h2, h3 { color: var(--dark); line-height: 1.1 }
 h1:focus, h2:focus { outline: none }
 svg { flex: none; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 button, input { font: inherit; color: inherit; accent-color: var(--wine) }
@@ -71,7 +78,6 @@ button, .step-actions a {
   gap: 11px;
   border-radius: 100px;
   font-size: 16px;
-  font-weight: 550;
   line-height: 1.4;
 }
 button:disabled { opacity: .53; cursor: default }
@@ -86,7 +92,7 @@ header {
   justify-content: space-between;
   padding: clamp(18px, 3.8vh, 44px) 5vw 0;
 }
-.brand { display: flex; align-items: center; gap: 10px; font: 650 25px/1.15 var(--font); letter-spacing: -.025em; color: var(--wine) }
+.brand { display: flex; align-items: center; gap: 10px; font: 25px/1.15 var(--font); color: var(--wine) }
 .brand svg { width: 39px; height: 34px; stroke-width: 3; transform: rotate(-10deg) }
 #player { padding: 8px 18px; font-size: 14px; gap: 9px; border-color: #812d4266 }
 #player svg { width: 18px; stroke-width: 2.2 }
@@ -171,19 +177,16 @@ main[data-screen="cover"] { padding: clamp(80px, 8vh, 112px) 0 clamp(42px, 8vh, 
   display: flex;
   align-items: center;
   gap: 1.4cqw;
-  text-transform: uppercase;
-  letter-spacing: .22em;
-  font-size: 1.41cqw;
-  font-weight: 650;
+  font-size: 2cqw;
 }
 .eyebrow svg { width: 3.3cqw; height: 3.3cqw }
 .eyebrow::after { content: ""; height: 1px; width: 8cqw; background: var(--rule) }
-h1 { font-size: 4.65cqw; width: 41cqw; text-wrap: balance; line-height: 1.01; letter-spacing: -.042em; margin-top: 1.6cqw }
+h1 { font-size: 4.65cqw; width: 41cqw; text-wrap: balance; line-height: 1.2; margin-top: 1.6cqw }
 dl { border-top: 1px solid var(--rule); display: grid; grid-template-columns: 1.36fr .94fr 1.04fr 1.3fr; padding: 2.3cqw 0 2.6cqw }
 dl > div { min-width: 0; padding: 0 2.2cqw }
 dl > div:first-child { padding-left: 3.5cqw }
 dl > div + div { border-left: 1px solid #ad6d5e75 }
-dt { font-weight: 600; font-size: 1.29cqw; letter-spacing: .13em; text-transform: uppercase }
+dt { font-size: 1.8cqw }
 dd { position: relative; color: var(--ink); margin-top: .68cqw; font: 1.94cqw/1.3 var(--font); overflow-wrap: anywhere; white-space: pre-wrap }
 .empty { color: transparent; font-size: 0; height: 2.15cqw; border-bottom: 1px dashed #86504d9e }
 .price { padding-right: 1cqw }
@@ -203,7 +206,7 @@ dd { position: relative; color: var(--ink); margin-top: .68cqw; font: 1.94cqw/1.
   text-align: left;
 }
 #read svg { color: #aa3548; fill: currentColor; height: 2.55cqw; width: 2.55cqw; transition: transform .2s }
-.heart-hint { grid-column: 1 / -1; color: var(--wine); font-size: 1.53cqw; font-weight: 550; text-decoration: underline dotted; text-underline-offset: 3px }
+.heart-hint { grid-column: 1 / -1; color: var(--wine); font-size: 1.53cqw; text-decoration: underline dotted; text-underline-offset: 3px }
 #read[aria-expanded=true] .heart-hint { visibility: hidden }
 #read[aria-expanded=true] svg { transform: rotate(-12deg) scale(1.2) }
 .stub {
@@ -224,7 +227,7 @@ dd { position: relative; color: var(--ink); margin-top: .68cqw; font: 1.94cqw/1.
   height: 16cqw;
   background: repeating-linear-gradient(to bottom, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 7px, currentColor 7px 11px, transparent 11px 12px, currentColor 12px 13px, transparent 13px 15px, currentColor 15px 18px, transparent 18px 22px, currentColor 22px 23px, transparent 23px 24px, currentColor 24px 26px, transparent 26px 29px);
 }
-.stub span { font: 1.6cqw/1.2 var(--font); letter-spacing: .05em }
+.stub span { font: 1.8cqw/1.2 var(--font) }
 .mount:not(.compact)::before, .mount:not(.compact)::after {
   content: "";
   position: absolute;
@@ -247,17 +250,16 @@ dd { position: relative; color: var(--ink); margin-top: .68cqw; font: 1.94cqw/1.
   transform: translateY(-100%) rotate(-3deg);
   background: #fff9db;
   box-shadow: 0 6px 24px #58241c40;
-  font: 450 17px/1.4 var(--font);
+  font: 17px/1.4 var(--font);
 }
-.script { font: 450 20px/1.4 var(--font) }
+.script { font: 20px/1.4 var(--font) }
 #cover .script {
   font-size: clamp(20px, 1.85vw, 26px);
   white-space: pre-line;
   text-wrap: balance;
   margin: clamp(68px, 6vw, 95px) auto 32px;
-  letter-spacing: -.015em;
 }
-#cover strong { color: var(--wine); font-weight: 700; white-space: nowrap }
+#cover strong { color: var(--wine); white-space: nowrap }
 .actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap }
 .actions button { min-width: 222px; min-height: 56px }
 .actions button:first-child { box-shadow: 0 4px 9px #7221391a }
@@ -277,11 +279,11 @@ dd { position: relative; color: var(--ink); margin-top: .68cqw; font: 1.94cqw/1.
 .compact .eyebrow span, .compact .eyebrow::after { display: none }
 .compact dl { border: none; grid-template-columns: repeat(3, 1fr); flex: 1; min-width: 0; padding: 16px 0 }
 .compact dl > div { padding: 0 18px }
-.compact dt { font-size: 11px }
+.compact dt { font-size: 14px }
 .compact dd { font-size: 18px; margin-top: 6px }
 .compact .empty { font-size: 0; height: 20px }
 
-h2 { font-size: clamp(27px, 3.5vw, 42px); margin: 0 auto 30px; text-wrap: balance; letter-spacing: -.025em }
+h2 { font-size: clamp(27px, 3.5vw, 42px); margin: 0 auto 30px; text-wrap: balance }
 #invite, #talk { padding: 36px 0 60px; max-width: 660px; margin: auto }
 #invite h2 { margin-bottom: 42px; line-height: 1.18 }
 #talk h2 { margin-bottom: 18px }
@@ -311,7 +313,7 @@ h2 { font-size: clamp(27px, 3.5vw, 42px); margin: 0 auto 30px; text-wrap: balanc
   background: #fffcf76e;
   border-radius: 12px;
 }
-.options strong { font: 550 21px/1.35 var(--font); color: var(--dark) }
+.options strong { font: 21px/1.35 var(--font); color: var(--dark) }
 .options span, .hint { font-size: 15px; color: #704e43 }
 .options input { width: 20px; height: 20px; grid-row: span 2; margin: 0; cursor: pointer }
 .options label:has(:checked) { background: #fae1d4; border-color: var(--wine); box-shadow: inset 0 0 0 1px var(--wine) }
@@ -325,7 +327,7 @@ h2 { font-size: clamp(27px, 3.5vw, 42px); margin: 0 auto 30px; text-wrap: balanc
 #days button { width: 44px; height: 44px; padding: 0; color: var(--ink); background: #fffcf69e; border-color: #b1837052 }
 #days button[aria-pressed=true] { color: white; background: var(--wine) }
 #days :disabled { opacity: .46; text-decoration: line-through; background: none; border: none }
-#warning:not(:empty), #status:not(:empty) { color: var(--wine); font-weight: 500; margin: 16px auto 0 }
+#warning:not(:empty), #status:not(:empty) { color: var(--wine); margin: 16px auto 0 }
 .hint { margin: 22px 0 18px }
 
 main[data-screen=final] { width: min(92%, 1170px); padding-top: 82px }
@@ -400,14 +402,14 @@ figure::after { top: -4%; left: 30%; width: 42%; transform: rotate(-11deg); poin
   }
   .body { width: auto; margin: 3cqw; outline-offset: .65cqw }
   .panorama { padding: 4.5cqw 0 41cqw; background-size: 78% auto; background-position: center bottom; text-align: center }
-  .eyebrow { font-size: 3cqw; gap: 3cqw; justify-content: center }
+  .eyebrow { font-size: 4.2cqw; gap: 3cqw; justify-content: center }
   .eyebrow::after, .eyebrow::before { content: ""; height: 1px; width: 11cqw; background: var(--rule) }
   .eyebrow svg { width: 6cqw; height: 6cqw }
-  h1 { width: 90%; font-size: 9.2cqw; margin: 2cqw auto 0; text-wrap: balance; line-height: .99 }
+  h1 { width: 90%; font-size: 9.2cqw; margin: 2cqw auto 0; text-wrap: balance }
   dl { grid-template-columns: 1fr 1fr; padding: 3.2cqw 0 4cqw; row-gap: 3.5cqw }
   dl > div, dl > div:first-child { padding: 0 3.6cqw }
   dl > div:nth-child(3) { border-left: none }
-  dt { font-size: 2.85cqw; letter-spacing: .09em }
+  dt { font-size: 3.8cqw }
   dd { font-size: 4.25cqw; margin-top: 1cqw }
   .empty { height: 5cqw }
   #read { gap: 4px 1.2cqw }
@@ -430,7 +432,7 @@ figure::after { top: -4%; left: 30%; width: 42%; transform: rotate(-11deg); poin
   .compact dl > div:first-child { display: flex; align-items: baseline; justify-content: center; gap: 9px; grid-column: span 2 }
   .compact dl > div:nth-child(2) { border: none }
   .compact dl > div:nth-child(3) { border-left: 1px solid #ad6d5e75 }
-  .compact dt { font-size: 10px }
+  .compact dt { font-size: 13px }
   .compact dd { font-size: 16px; margin-top: 2px }
   .compact .empty { height: 16px }
   [data-screen=dates] .compact dl > div:nth-child(3) { min-height: 56px }
@@ -540,7 +542,7 @@ figure::after { top: -4%; left: 30%; width: 42%; transform: rotate(-11deg); poin
   background: #b579515c;
   clip-path: polygon(0 0,50% 61%,100% 0,100% 2%,50% 63%,0 2%);
 }
-.flap .script { display: block; padding-top: 5cqw; font-size: 6.5cqw; font-weight: 600 }
+.flap .script { display: block; padding-top: 5cqw; font-size: 6.5cqw }
 .wax {
   position: absolute;
   top: 54%;
@@ -557,7 +559,7 @@ figure::after { top: -4%; left: 30%; width: 42%; transform: rotate(-11deg); poin
 }
 .wax::after { content: ""; position: absolute; inset: 12%; border: 2px solid #661329; box-shadow: 0 1px 1px #fba482; border-radius: 50% }
 .wax svg { width: 51%; height: 51%; stroke: #691e32; fill: #b95758; filter: drop-shadow(0 1px #ef9b74) }
-.open-label { position: absolute; left: 0; right: 0; bottom: 10%; font-size: clamp(15px, 4cqw, 18px); font-weight: 650 }
+.open-label { position: absolute; left: 0; right: 0; bottom: 10%; font-size: clamp(15px, 4cqw, 18px) }
 
 .post.opened {
   width: min(96%, 660px);
@@ -587,10 +589,10 @@ figure::after { top: -4%; left: 30%; width: 42%; transform: rotate(-11deg); poin
   pointer-events: none;
 }
 .post.opened #envelope { display: none }
-.post.opened h2 { font: 600 clamp(23px, 3.3vw, 32px)/1 var(--font); margin: 0 0 16px; color: var(--wine) }
+.post.opened h2 { font: clamp(23px, 3.3vw, 32px)/1 var(--font); margin: 0 0 16px; color: var(--wine) }
 #letterSheet { font-size: clamp(16px, 2vw, 19px); line-height: 1.5 }
 #letterSheet p + p { margin-top: .55em }
-#letterSheet p:last-child { color: var(--wine); font-weight: 600 }
+#letterSheet p:last-child { color: var(--wine) }
 @media (prefers-reduced-motion: no-preference) {
   .post.opening #envelope {
     z-index: 1;
@@ -640,7 +642,7 @@ figure::after { top: -4%; left: 30%; width: 42%; transform: rotate(-11deg); poin
   gap: 5px;
   padding-right: 4px;
   white-space: nowrap;
-  font: 600 clamp(12px, 4cqw, 16px)/1 var(--font);
+  font: clamp(12px, 4cqw, 16px)/1 var(--font);
   color: var(--wine);
 }
 .bunny-hint span { transform: rotate(-4deg) }
@@ -708,7 +710,7 @@ figure::after { top: -4%; left: 30%; width: 42%; transform: rotate(-11deg); poin
 #map { width: 100%; height: 100%; display: block; stroke: none; fill: var(--wine) }
 #route { min-width: 0; min-height: 0; position: relative }
 #rails { stroke: #8d2939; stroke-width: 3; stroke-dasharray: 6 7; fill: none }
-#stations text { font: 600 20px var(--font); text-anchor: middle; paint-order: stroke; stroke: #fff3da; stroke-width: 5; fill: var(--dark) }
+#stations text { font: 20px var(--font); text-anchor: middle; paint-order: stroke; stroke: #fff3da; stroke-width: 5; fill: var(--dark) }
 #stations circle { fill: var(--wine); stroke: #fff6d8; stroke-width: 2 }
 .meeting-heart { fill: #b02d46; stroke: #fff5d5; stroke-width: 1.4 }
 .meeting-heart:last-child { fill: #82273a }

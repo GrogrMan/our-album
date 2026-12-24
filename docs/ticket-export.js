@@ -72,18 +72,18 @@ async function drawTicket(text, ticket) {
   ctx.stroke();
 
   ctx.fillStyle = ink;
-  ctx.font = 'bold 29px ' + font;
-  ctx.fillText(text.type.toUpperCase(), 84, 132);
+  ctx.font = '39px ' + font;
+  ctx.fillText(text.type, 84, 132);
   ctx.fillRect(84, 155, 116, 3);
   const title = text.ticket.split(' ');
-  ctx.font = '600 87px ' + font;
+  ctx.font = '87px ' + font;
   ctx.fillText(title.slice(0, 2).join(' '), 78, 279, 760);
   ctx.fillText(title.slice(2).join(' '), 78, 389, 760);
   ctx.drawImage(train, 863, 52, 800, 433);
   for (const {x, title, lines} of fields) {
     ctx.fillStyle = ink;
-    ctx.font = 'bold 24px ' + font;
-    ctx.fillText(title.toUpperCase(), x, 552);
+    ctx.font = '34px ' + font;
+    ctx.fillText(title, x, 552);
     ctx.font = '39px ' + font;
     ctx.fillStyle = '#40291f';
     lines.forEach((line, i) => ctx.fillText(line, x, 610 + 54 * i));
