@@ -6,13 +6,18 @@
   <meta name="theme-color" content="#fff8ea">
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="Страница из бумажного альбома.">
-  <meta property="og:title" content="Наш альбом">
+  <meta property="og:title" content="Первое Свидание">
   <meta property="og:description" content="Страница из бумажного альбома.">
-  <title>Наш альбом</title>
+  <title>Первое Свидание</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./styles.css?v=0478342e">
-  <script defer src="./content.js?v=3f4cff21"></script>
-  <script defer src="./app.js?v=9186baa8"></script>
+  <link rel="stylesheet" href="./styles.css?v=b2c021b4">
+  <script defer src="./content.js?v=173a6fc6"></script>
+  <script defer src="./media.js?v=87b79d75"></script>
+  <script defer src="./ticket-export.js?v=db055e28"></script>
+  <script defer src="./assets/cities-de.js?v=2209d0d6"></script>
+  <script defer src="./city-search.js?v=7f4e258f"></script>
+  <script defer src="./route.js?v=7713fdde"></script>
+  <script defer src="./app.js?v=d4e8de2b"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -20,7 +25,6 @@
     <symbol id="sketch" viewBox="0 0 64 54"><path d="M34 50C24 39-2 23 5 10 11-2 26 6 32 22 35 13 47-3 56 5 68 17 42 39 31 51M32 46C28 42 4 25 6 14M34 23C39 10 52 2 56 7"/></symbol>
     <symbol id="train" viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="21" rx="5"/><path d="M10 25 5 30m17-5 5 5m-19-2h16M6 16h20M6 9h20M16 9v7M13 1h6"/><circle cx="11" cy="20.5" r="1"/><circle cx="21" cy="20.5" r="1"/></symbol>
     <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V5l12-3v12M9 9l12-3"/><ellipse cx="5.6" cy="18" rx="3.4" ry="3"/><ellipse cx="17.6" cy="15" rx="3.4" ry="3"/></symbol>
-    <symbol id="mute" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/></symbol>
     <symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4m5-9v14m5-17v20m5-16v12m5-9v6"/></symbol>
     <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
@@ -34,10 +38,11 @@
     <use href="#sketch" x="14" y="12" width="36" height="31"/>
     <path d="M5 18l5 2M14 4l4 6m28-1 4-6m4 18 6-2M6 38l7-3m40 0 6 3"/>
   </svg>
-  <audio loop preload="none"></audio>
+  <audio id="musicPlayer" loop preload="none"></audio>
+  <audio id="voicePlayer" preload="none"></audio>
   <header>
     <div class="brand"><svg aria-hidden="true"><use href="#sketch"/></svg><span data-text="album"></span></div>
-    <button id="player"><svg aria-hidden="true"><use href="#wave"/></svg><span data-text="play"></span></button>
+    <button id="player" hidden><svg aria-hidden="true"><use href="#wave"/></svg><span data-text="play"></span></button>
   </header>
   <div id="failure" hidden><span role="alert" data-text="failure"></span> <button class="link" id="retry" data-text="retry"></button></div>
 
@@ -47,6 +52,18 @@
         <div class="mount">
           <div class="flowers" aria-hidden="true"></div>
           <div class="frame" aria-hidden="true"></div>
+          <button id="bunny" aria-controls="bunnyNote" aria-expanded="false">
+            <span class="bunny-hint" aria-hidden="true">
+              <span data-text="bunnyHint"></span>
+              <svg viewBox="0 0 72 40" stroke-width="1.8">
+                <path fill="#86a06b" stroke="#516a46" d="M25 21C17 21 3 19 3 15s9-2 14 0C11 11 5 5 9 3s10 6 13 12c-1-8 2-13 5-10s0 12-2 16Z"/>
+                <path fill="#f3a05c" stroke="#903b32" d="M22 27c-7-6 0-17 8-15 13 3 30 14 38 21 3 3 0 4-4 3-13-1-34-4-42-9Z"/>
+                <path stroke="#b65537" d="m33 13-4 5m13 13 2-5m6-4-3 3"/>
+                <path stroke="#ffdb92" d="M25 18q-3 3-1 6m4 2 7 2"/>
+              </svg>
+            </span>
+            <img src="./assets/art/bunny.svg" alt="">
+          </button>
           <div class="ticket">
             <div class="paper">
               <div class="body">
@@ -60,7 +77,7 @@
                   <div><dt data-text="date"></dt><dd id="date"></dd></div>
                   <div class="price">
                     <dt data-text="cost"></dt>
-                    <dd><span data-text="price"></span><button aria-controls="secret" aria-expanded="false" id="read"><svg aria-hidden="true"><use href="#heart"/></svg></button></dd>
+                    <dd><button aria-controls="secret" aria-expanded="false" id="read"><span data-text="price"></span><svg aria-hidden="true"><use href="#heart"/></svg><span class="heart-hint" data-text="heartHint"></span></button></dd>
                   </div>
                 </dl>
               </div>
@@ -75,8 +92,19 @@
             <p id="secretText" data-text="secret"></p>
             <button class="link" id="close" aria-describedby="secretText" data-text="close"></button>
           </div>
+          <div id="bunnyNote" hidden>
+            <p class="script" id="bunnyText" aria-live="polite"></p>
+            <button class="link" id="another" aria-describedby="bunnyText" data-text="another"></button>
+            <button class="link" id="closeBunny" data-text="close"></button>
+          </div>
         </div>
         <div id="memories" hidden>
+          <button id="saveTicket" class="outline">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>
+            <span data-text="saveTicket"></span>
+          </button>
+          <p role="status" id="saveStatus"></p>
+          <button id="showImage" class="link" data-text="preview" hidden></button>
           <div class="edits">
             <button class="link" id="changeCity" data-text="changeCity"></button>
             <button class="link" id="changeDate" data-text="changeDate"></button>
@@ -86,17 +114,50 @@
           <p id="plan"></p>
         </div>
       </div>
-      <figure hidden>
-        <div class="blank"><svg aria-hidden="true"><use href="#sketch"/></svg></div>
-        <figcaption class="script" data-text="photo"></figcaption>
-      </figure>
+      <div id="souvenir" hidden>
+        <figure>
+          <div class="photo-inner">
+            <div class="photo-front" id="photoFront">
+              <div class="blank"><svg aria-hidden="true"><use href="#sketch"/></svg></div>
+              <p class="script" data-text="photo"></p>
+            </div>
+            <div class="photo-back script" id="photoBack" aria-hidden="true">
+              <svg aria-hidden="true"><use href="#sketch"/></svg>
+            </div>
+          </div>
+          <button id="flipPhoto" aria-describedby="photoFront"></button>
+          <figcaption class="script" data-text="flip"></figcaption>
+        </figure>
+        <div id="voiceBlock" hidden>
+          <button id="voiceToggle" class="outline">
+            <svg aria-hidden="true"><use href="#wave"/></svg>
+            <span><span class="script" data-text="voiceTitle"></span><span id="voiceLabel" data-text="listen"></span></span>
+          </button>
+          <p id="voiceStatus" role="status"></p>
+          <button class="link" id="readVoice" aria-controls="transcript" aria-expanded="false" data-text="transcript" hidden></button>
+          <p id="transcript" hidden></p>
+        </div>
+      </div>
     </div>
 
     <section id="cover">
       <p class="script"><span data-text="greeting"></span> <strong data-text="greetingEnd"></strong></p>
       <div class="actions">
-        <button id="sound"><svg aria-hidden="true"><use href="#music"/></svg><span data-text="sound"></span></button>
-        <button class="outline" id="silent"><svg aria-hidden="true"><use href="#mute"/></svg><span data-text="silent"></span></button>
+        <button id="start"><svg aria-hidden="true"><use href="#music"/></svg><span data-text="start"></span></button>
+      </div>
+    </section>
+    <section id="letter" hidden>
+      <div class="post">
+        <h2 tabindex="-1" class="sr-only" data-text="to"></h2>
+        <button id="envelope" aria-controls="letterSheet">
+          <span class="flap" aria-hidden="true"><span class="script" data-text="to"></span></span>
+          <span class="wax" aria-hidden="true"><svg><use href="#heart"/></svg></span>
+          <span class="open-label" data-text="openLetter"></span>
+        </button>
+        <article class="script" id="letterSheet" hidden></article>
+      </div>
+      <div class="step-actions">
+        <button id="ask" hidden><span data-text="ask"></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
     </section>
     <section id="invite" hidden>
@@ -112,7 +173,7 @@
       <h2 tabindex="-1" aria-describedby="chatNote"><span data-text="chat"></span><svg aria-hidden="true"><use href="#sketch"/></svg></h2>
       <p id="chatNote" class="script" data-text="chatNote"></p>
       <div class="step-actions">
-        <a id="write" rel="noreferrer" hidden>
+        <a id="write" target="_blank" rel="noopener noreferrer" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10 22 2l-6 20-5-8-9-4Zm9 4L22 2"/></svg>
           <span data-text="write"></span>
         </a>
@@ -120,10 +181,33 @@
     </section>
     <section id="cities" hidden>
       <h2 tabindex="-1" data-text="where" id="cityTitle"></h2>
-      <div class="options" role="radiogroup" aria-labelledby="cityTitle"></div>
-      <label id="customField" hidden><span data-text="custom"></span>
-        <input id="custom" maxlength="80" autocomplete="off" type="text" required>
-      </label>
+      <div class="journey">
+        <div class="options" role="radiogroup" aria-labelledby="cityTitle"></div>
+        <div class="atlas">
+          <label id="customField" hidden><span data-text="custom"></span>
+            <input id="custom" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="routeCaption" aria-controls="cityMatches" type="text" required>
+          </label>
+          <div id="cityMatches" hidden></div>
+          <div id="routePreview" aria-hidden="true"></div>
+          <div id="route" hidden>
+            <svg id="map" viewBox="0 0 450 284" aria-hidden="true">
+              <defs>
+                <g id="engine" stroke="#fff4dd" stroke-width="1.6" stroke-linejoin="round" fill="#632338">
+                  <path d="M-22 0v-19h-2v-4h21v4h-3v6H8v-6H6v-4h11v4h-2v7l4 4v5l5 4h-47z"/>
+                  <path fill="#f3c58b" d="M-17-17h7v7h-7z"/>
+                  <circle cx="-13" r="5"/><circle cx="0" r="5"/><circle cx="12" r="4"/>
+                  <path d="M10-27q-4-7-10-4t-12-3" stroke="#935451" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </g>
+              </defs>
+              <image href="./assets/art/germany.svg?v=c141cc26" width="450" height="284"/>
+              <g id="rails"></g>
+              <g id="stations"></g>
+              <g id="travelers"></g>
+            </svg>
+          </div>
+          <p class="script" id="routeCaption" aria-live="polite" data-text="routeHint"></p>
+        </div>
+      </div>
       <div class="step-actions">
         <button id="choose" disabled><span data-text="choose"></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
@@ -149,5 +233,10 @@
       <p role="status" id="status"></p>
     </section>
   </main>
+  <dialog id="ticketPreview" aria-labelledby="saveHint">
+    <img id="ticketImage" alt="">
+    <p id="saveHint" data-text="saveHint"></p>
+    <button id="closeImage" class="link" data-text="close"></button>
+  </dialog>
 </body>
 </html>

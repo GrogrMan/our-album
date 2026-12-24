@@ -3,8 +3,7 @@
 const { text, cities, calendar } = invitation;
 const $ = selector => document.querySelector(selector);
 const main = $('main');
-const audio = $('audio');
-const state = { city: null, date: null };
+const state = { city: null, date: null, place: null };
 let editing = null;
 let copyAttempt = 0;
 
@@ -37,45 +36,93 @@ document.addEventListener('click', event => {
   ], { duration: 400, easing: 'ease-out' });
 }, true);
 
-// Keep the same media element throughout, including on the last page.
-audio.src = invitation.audio;
-function playerState(playing) {
-  $('#player span').textContent = playing ? text.pause : text.play;
-  $('#player use').setAttribute('href', playing ? '#pause' : '#wave');
-}
-function audioError() {
-  playerState(false);
-  $('#failure').hidden = false;
-}
-function play() {
-  $('#failure').hidden = true;
-  if (audio.error) audio.load();
-  audio.play().catch(error => {
-    if (error.name !== 'AbortError') audioError();
-  });
-}
-audio.addEventListener('error', audioError);
-audio.addEventListener('play', () => playerState(true));
-audio.addEventListener('pause', () => playerState(false));
-audio.addEventListener('playing', () => { $('#failure').hidden = true; });
-$('#retry').onclick = play;
-$('#player').onclick = () => audio.paused ? play() : audio.pause();
+const media = setupMedia(invitation, $);
+const renderRoute = createRoute($('.atlas'), cities, text, invitation.routeDuration, reducedMotion);
 
-function note(open) {
-  $('#secret').hidden = !open;
-  $('#read').setAttribute('aria-expanded', String(open));
-  $(open ? '#close' : '#read').focus({ preventScroll: true });
-  if (open) $('#secret').scrollIntoView({ block: 'nearest' });
+function addParagraphs(container, paragraphs) {
+  for (const paragraph of paragraphs) {
+    const p = document.createElement('p');
+    p.textContent = paragraph;
+    container.append(p);
+  }
 }
-$('#read').setAttribute('aria-label', text.read);
-$('#read').onclick = () => note($('#secret').hidden);
-$('#close').onclick = () => note(false);
+addParagraphs($('#letterSheet'), invitation.letter);
+addParagraphs($('#photoBack'), invitation.photoNotes);
+
+function setLetter(open, animate = false) {
+  const post = $('.post');
+  post.classList.toggle('opened', open);
+  post.classList.toggle('opening', animate && !reducedMotion.matches);
+  $('#envelope').disabled = open;
+  $('#letterSheet').hidden = !open;
+  $('#ask').hidden = !open;
+  $('#letter h2').classList.toggle('sr-only', !open);
+}
+$('#envelope').onclick = () => {
+  setLetter(true, true);
+  $('#letter h2').focus({ preventScroll: true });
+  $('.post').scrollIntoView({ block: 'nearest' });
+};
+$('#ask').onclick = () => show('invite');
+
+function flipPhoto(back) {
+  $('figure').classList.toggle('flipped', back);
+  $('#photoFront').setAttribute('aria-hidden', String(back));
+  $('#photoBack').setAttribute('aria-hidden', String(!back));
+  $('#flipPhoto').setAttribute('aria-label', back ? text.returnPhoto : text.readPhoto);
+  $('#flipPhoto').setAttribute('aria-describedby', back ? 'photoBack' : 'photoFront');
+}
+$('#flipPhoto').onclick = () => flipPhoto(!$('figure').classList.contains('flipped'));
+flipPhoto(false);
+
+let notes = [];
+let lastNote;
+function nextNote() {
+  if (!notes.length) {
+    const groups = [...invitation.bunnyNotes];
+    for (let i = groups.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [groups[i], groups[j]] = [groups[j], groups[i]];
+    }
+    if (groups[0][0] === lastNote) groups.push(groups.shift());
+    notes = groups.flat();
+  }
+  lastNote = notes.shift();
+  $('#bunnyText').textContent = lastNote;
+}
+const secrets = [
+  { trigger: $('#read'), panel: $('#secret'), focus: $('#close'), label: text.read },
+  { trigger: $('#bunny'), panel: $('#bunnyNote'), focus: $('#another'), label: text.bunny }
+];
+function closeNotes(restoreFocus = false) {
+  for (const {trigger, panel} of secrets) {
+    if (panel.hidden) continue;
+    panel.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) trigger.focus({ preventScroll: true });
+  }
+}
+for (const { trigger, panel, focus, label } of secrets) {
+  trigger.setAttribute('aria-label', label);
+  trigger.onclick = () => {
+    const open = panel.hidden;
+    closeNotes(!open);
+    if (!open) return;
+    if (trigger === $('#bunny')) nextNote();
+    panel.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    focus.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'nearest' });
+  };
+}
+$('#another').onclick = nextNote;
+$('#close').onclick = $('#closeBunny').onclick = () => closeNotes(true);
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !$('#secret').hidden) note(false);
+  if (event.key === 'Escape' && !$('#ticketPreview').open) closeNotes(true);
 });
 
 function cityName() {
-  return state.city?.custom ? $('#custom').value.trim() : state.city?.name;
+  return state.city?.custom ? state.place?.name : state.city?.name;
 }
 
 function ticketField(field, value) {
@@ -83,10 +130,19 @@ function ticketField(field, value) {
   field.classList.toggle('empty', !value);
 }
 
+function ticketData() {
+  return {
+    city: cityName() || '',
+    iso: state.date,
+    date: state.date ? formatDate(state.date) : main.dataset.screen === 'final' ? text.noDate : ''
+  };
+}
+
 function updateTicket() {
-  ticketField($('#destination'), cityName());
-  ticketField($('#date'), state.date ? formatDate(state.date) :
-    main.dataset.screen === 'final' ? text.noDate : '');
+  const ticket = ticketData();
+  ticketField($('#destination'), ticket.city);
+  ticketField($('#date'), ticket.date);
+  if (main.dataset.screen === 'cities') renderRoute(state.city, state.place);
   $('#choose').disabled = !cityName();
   $('#status').textContent = '';
   copyAttempt++;
@@ -111,10 +167,15 @@ for (const [index, city] of cities.entries()) {
     updateTicket();
   };
 }
-$('#custom').oninput = updateTicket;
-$('#custom').onkeydown = event => {
-  if (event.key === 'Enter' && !event.isComposing) $('#choose').click();
-};
+const custom = $('#custom');
+custom.placeholder = text.cityExample;
+const searchCity = createCitySearch(germanCities, invitation.regions, custom, $('#cityMatches'), place => {
+  state.place = place;
+  updateTicket();
+});
+custom.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing && !event.defaultPrevented) $('#choose').click();
+});
 
 // Compare ISO calendar days. UTC is used only to lay out and label the fixed month.
 const berlin = new Intl.DateTimeFormat('sv-SE', {
@@ -172,18 +233,25 @@ function refreshCalendar(expired = false) {
 }
 
 function show(screen, expired = false) {
-  if (!$('#secret').hidden) note(false);
+  closeNotes();
+  if (main.dataset.screen === 'cities') renderRoute(null);
+  if (main.dataset.screen === 'final') {
+    media.leaveFinal();
+    resetExport();
+  }
+  if (screen === 'letter') setLetter(main.dataset.screen === 'invite');
   const final = screen === 'final';
   const full = screen === 'cover' || final;
   main.dataset.screen = screen;
   if (screen !== 'cover') $('#' + screen + ' .step-actions').prepend($('#back'));
   $('.mount').classList.toggle('compact', !full);
   for (const section of main.querySelectorAll('section')) section.hidden = section.id !== screen;
-  $('#memories').hidden = $('figure').hidden = !final;
+  $('#memories').hidden = $('#souvenir').hidden = !final;
   if (screen === 'dates') refreshCalendar(expired);
   else updateTicket();
   if (final) {
     editing = null;
+    flipPhoto(false);
     $('#plan').textContent = state.city.plan;
     $('#answer').textContent = text.reply(state.date && formatDate(state.date), cityName());
   }
@@ -193,7 +261,7 @@ function show(screen, expired = false) {
 }
 
 function editTicket(screen) {
-  editing = { screen, city: state.city, date: state.date, custom: $('#custom').value };
+  editing = { screen, city: state.city, date: state.date, custom: custom.value, place: state.place };
   show(screen);
 }
 
@@ -203,26 +271,30 @@ function goBack() {
   if (editing?.screen === screen) {
     state.city = editing.city;
     state.date = editing.date;
-    $('#custom').value = editing.custom;
+    custom.value = editing.custom;
+    searchCity(editing.place);
     $('#customField').hidden = !state.city.custom;
     $('.options input[value="' + cities.indexOf(state.city) + '"]').checked = true;
     editing = null;
     if (!expiredTicket()) show('final');
     return;
   }
-  const previous = { invite: 'cover', talk: 'invite', cities: 'invite', dates: 'cities', final: 'dates' };
+  const previous = { letter: 'cover', invite: 'letter', talk: 'invite', cities: 'invite', dates: 'cities', final: 'dates' };
   show(previous[screen]);
 }
 
 function openTicket() {
   if (document.startViewTransition && !reducedMotion.matches) {
-    document.startViewTransition(() => show('invite'));
+    document.startViewTransition(() => show('letter'));
   } else {
-    show('invite');
+    show('letter');
   }
 }
-$('#sound').onclick = () => { play(); openTicket(); };
-$('#silent').onclick = () => { audio.pause(); openTicket(); };
+$('#start').onclick = () => {
+  media.play();
+  $('#player').hidden = false;
+  openTicket();
+};
 $('#yes').onclick = () => show('cities');
 $('#discuss').onclick = () => show('talk');
 $('#back').onclick = goBack;
@@ -261,6 +333,8 @@ $('#copyAnswer').onclick = async () => {
   }
   $('#status').scrollIntoView({ block: 'nearest' });
 };
+
+const resetExport = setupTicketExport($, text, ticketData, expiredTicket);
 
 let lastDay = today();
 function checkDay() {
