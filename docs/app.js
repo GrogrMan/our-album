@@ -254,6 +254,7 @@ function show(screen, expired = false) {
     flipPhoto(false);
     $('#plan').textContent = state.city.plan;
     $('#answer').textContent = text.reply(state.date && formatDate(state.date), cityName());
+    renderDelivery();
   }
   const heading = full ? $('h1') : $('#' + screen + ' h2');
   heading.focus({ preventScroll: true });
@@ -318,6 +319,57 @@ function expiredTicket() {
   }
   return false;
 }
+// A retry uses the same receipt ID. Editing the ticket creates a new reply.
+const deliveries = new Map();
+const send = $('#sendAnswer');
+const deliveryKey = () => JSON.stringify([cityName(), state.date]);
+function renderDelivery() {
+  const delivery = deliveries.get(deliveryKey());
+  const sent = delivery?.status === 'sent';
+  const sending = delivery?.status === 'sending';
+  send.disabled = sent || sending;
+  send.classList.toggle('sent', sent);
+  send.querySelector('span').textContent = sent ? text.sent : sending ? text.sending :
+    delivery?.error ? text.sendRetry : text.send;
+  $('#sendHint').hidden = sent;
+  $('#sendStatus').textContent = sent ? text.delivered : delivery?.error || '';
+  $('#copyAnswer').hidden = !delivery?.error;
+}
+
+send.onclick = async () => {
+  if (send.disabled || main.dataset.screen !== 'final' || expiredTicket()) return;
+  const key = deliveryKey();
+  const delivery = deliveries.get(key) || { id: crypto.randomUUID() };
+  deliveries.set(key, delivery);
+  delivery.status = 'sending';
+  delivery.error = '';
+  copyAttempt++;
+  $('#status').textContent = '';
+  renderDelivery();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(invitation.replyEndpoint, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
+      signal: controller.signal,
+      body: JSON.stringify({ id: delivery.id, city: cityName(), date: state.date })
+    });
+    if (response.status === 429) delivery.error = text.slowDown;
+    if (!response.ok || (await response.json()).ok !== true) throw new Error('Unconfirmed reply');
+    delivery.status = 'sent';
+  } catch {
+    delivery.status = 'failed';
+    delivery.error ||= text.sendFailure;
+  } finally {
+    clearTimeout(timer);
+    if (main.dataset.screen === 'final' && deliveryKey() === key) {
+      renderDelivery();
+      $('#sendStatus').scrollIntoView({ block: 'nearest' });
+    }
+  }
+};
+
 $('#copyAnswer').onclick = async () => {
   if (expiredTicket()) return;
   const attempt = ++copyAttempt;

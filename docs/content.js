@@ -1,6 +1,7 @@
 // Все настройки приглашения. Даты записываются без времени в формате YYYY-MM-DD.
 const invitation = {
   telegramUsername: 'Grorog',
+  replyEndpoint: 'https://our-first-date.taktonid324.workers.dev/reply',
   audio: './assets/audio/freak-out-instrumental.mp3',
   voice: {
     enabled: false,
@@ -126,6 +127,14 @@ const invitation = {
     plan: 'Наш план',
     photo: 'А сюда мы потом вклеим нашу первую фотографию вместе. ❤️',
     answer: 'Твой ответ',
+    sendHint: 'Твой ответ придёт мне в Telegram.',
+    send: 'Отправить ответ',
+    sending: 'Отправляю…',
+    sent: 'Отправлено',
+    delivered: 'Твой ответ уже у меня ❤️ Кажется, пора собирать чемодан…',
+    sendFailure: 'Не удалось подтвердить отправку. Можно повторить или скопировать ответ и написать мне в Telegram.',
+    slowDown: 'Подожди несколько секунд и попробуй ещё раз.',
+    sendRetry: 'Повторить',
     reply: (date, city) => `Да, хочу! ❤️ ${date ? 'Давай встретимся ' + date : 'Давай выберем день вместе'}. Мой выбор — ${city}. Во сколько увидимся?`,
     copy: 'Скопировать ответ',
     copied: 'Скопировано. Теперь вставь ответ в наш чат и отправь',

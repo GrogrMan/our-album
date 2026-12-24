@@ -350,6 +350,17 @@ figure::after { top: -4%; left: 30%; width: 42%; transform: rotate(-11deg); poin
 .photo-front .script { margin: 15px 0 5px; font-size: clamp(16px, 1.45vw, 19px) }
 #final { max-width: 720px; margin: 32px auto 0; padding-top: 1px; border-top: 1px dashed #812d4266 }
 #answer { line-height: 1.6; margin: 0 auto 18px; overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; -webkit-user-select: text }
+#sendHint { margin: 0 auto 14px }
+#sendStatus:not(:empty) { max-width: 470px; margin: 16px auto 0; color: var(--wine); text-wrap: balance }
+#sendAnswer.sent { opacity: 1 }
+#copyAnswer { margin-top: 8px; gap: 7px }
+@media (prefers-reduced-motion: no-preference) {
+  #sendAnswer.sent svg { animation: letter-sent .75s ease-out }
+  @keyframes letter-sent {
+    55% { opacity: 0; transform: translate(32px, -56px) rotate(25deg) }
+    56% { opacity: 0; transform: translate(-8px, 8px) }
+  }
+}
 
 @media (hover: hover) {
   button:enabled:hover, .step-actions a:hover { background-color: var(--dark) }
